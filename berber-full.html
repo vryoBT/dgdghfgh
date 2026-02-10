@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Berber Oyunu FULL</title>
+
+<style>
+body{
+  margin:0;
+  background:#111;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:white;
+}
+#game{
+  width:420px;
+  height:560px;
+  background:#f3d6b3;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+}
+#info{
+  position:absolute;
+  top:5px;
+  width:100%;
+  text-align:center;
+  font-weight:bold;
+}
+#face{
+  width:200px;
+  height:250px;
+  background:#ffcc99;
+  border-radius:100px;
+  position:absolute;
+  top:120px;
+  left:110px;
+}
+.hair{
+  width:18px;
+  height:18px;
+  background:black;
+  border-radius:50%;
+  position:absolute;
+}
+#tools{
+  position:absolute;
+  bottom:10px;
+  width:100%;
+  text-align:center;
+}
+button{
+  padding:6px 10px;
+  margin:3px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="info">
+    ⏱ <span id="time">30</span>s |
+    ⭐ <span id="score">0</span> |
+    🎯 Seviye <span id="level">1</span>
+  </div>
+
+  <div id="face"></div>
+
+  <div id="tools">
+    <button onclick="tool='cut'">✂️ Makas</button>
+    <button onclick="tool='machine'">💈 Makine</button>
+    <button onclick="colorHair('black')">⚫</button>
+    <button onclick="colorHair('brown')">🟤</button>
+    <button onclick="colorHair('yellow')">🟡</button>
+    <button onclick="restart()">🔄</button>
+  </div>
+</div>
+
+<audio id="cutSound">
+  <source src="https://www.soundjay.com/mechanical/sounds/mechanical-switch-1.mp3">
+</audio>
+
+<script>
+let hairTotal = 50;
+let cutCount = 0;
+let score = 0;
+let level = 1;
+let time = 30;
+let tool = "cut";
+let hairColor = "black";
+
+const game = document.getElementById("game");
+const scoreText = document.getElementById("score");
+const levelText = document.getElementById("level");
+const timeText = document.getElementById("time");
+const sound = document.getElementById("cutSound");
+
+function createHair(){
+  for(let i=0;i<hairTotal;i++){
+    const h=document.createElement("div");
+    h.className="hair";
+    h.style.left=(120+Math.random()*180)+"px";
+    h.style.top=(100+Math.random()*70)+"px";
+    h.style.background=hairColor;
+
+    h.onclick=()=>{
+      sound.play();
+      h.remove();
+      cutCount++;
+      score += tool==="machine" ? 2 : 1;
+      scoreText.innerText=score;
+
+      if(cutCount===hairTotal){
+        nextLevel();
+      }
+    };
+    game.appendChild(h);
+  }
+}
+
+function nextLevel(){
+  level++;
+  levelText.innerText=level;
+  hairTotal+=15;
+  cutCount=0;
+  time=30;
+  createHair();
+}
+
+function colorHair(color){
+  hairColor=color;
+  document.querySelectorAll(".hair").forEach(h=>h.style.background=color);
+}
+
+function restart(){
+  location.reload();
+}
+
+setInterval(()=>{
+  time--;
+  timeText.innerText=time;
+  if(time<=0){
+    alert("⏰ Süre bitti! Puan: "+score);
+    restart();
+  }
+},1000);
+
+createHair();
+</script>
+
+</body>
+</html>
